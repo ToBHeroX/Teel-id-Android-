@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e1b2e">
+<title>Shiori — Baca Novel EPUB &amp; PDF</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="kertas">
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark">栞</div>
+    <div>
+      <h1>Shiori</h1>
+      <p class="brand-sub">Baca novel &amp; terjemahkan ke Bahasa Indonesia</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="btn-add-book-top" class="btn btn-primary">+ Tambah Buku</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Navigasi utama">
+  <button class="tab active" data-tab="library" role="tab">📚 Perpustakaan</button>
+  <button class="tab" data-tab="reader" role="tab">📖 Baca</button>
+  <button class="tab" data-tab="vocab" role="tab">📝 Kosakata</button>
+  <button class="tab" data-tab="glossary" role="tab">📖 Kamus Istilah</button>
+  <button class="tab" data-tab="settings" role="tab">⚙️ Setelan</button>
+</nav>
+
+<main>
+  <!-- LIBRARY -->
+  <section id="tab-library" class="tab-panel active">
+    <div class="toolbar">
+      <input id="search-books" type="search" placeholder="Cari judul / penulis…" aria-label="Cari buku">
+      <select id="sort-books" aria-label="Urutkan buku">
+        <option value="lastRead">Terakhir dibaca</option>
+        <option value="title">Judul A–Z</option>
+        <option value="dateAdded">Tanggal ditambah</option>
+      </select>
+    </div>
+    <div id="currently-reading"></div>
+    <h2 class="section-title">Semua Buku <span id="book-count" class="muted"></span></h2>
+    <div id="book-grid" class="book-grid"></div>
+    <div id="empty-library" class="empty hidden">
+      <p>Belum ada buku. Tambahkan buku contoh atau tempel teks / impor file .txt.</p>
+      <button class="btn btn-primary" id="btn-load-sample">Muat Buku Contoh</button>
+    </div>
+
+    <div class="card add-book-card">
+      <h3>Tambah Buku</h3>
+      <p class="muted small">Tempel teks novel, atau impor file .txt. Teks otomatis dipecah per bab
+        (baris diawali “Bab” / “Chapter”, atau per ±1.500 karakter). EPUB/PDF: di prototipe
+        web ini, salin isi teksnya ke sini. Pastikan berkas EPUB/PDF berasal dari sumber legal.</p>
+      <label class="field"><span>Judul</span><input id="new-title" placeholder="Contoh: The Star Cartographer"></label>
+      <label class="field"><span>Penulis</span><input id="new-author" placeholder="Penulis (opsional)"></label>
+      <label class="field"><span>Teks novel</span><textarea id="new-text" rows="6" placeholder="Tempel isi bab di sini…"></textarea></label>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-add-book">Simpan Buku</button>
+        <label class="btn btn-secondary file-label">Impor .txt
+          <input id="file-txt" type="file" accept=".txt,text/plain" hidden>
+        </label>
+        <button class="btn btn-ghost" id="btn-clear-form">Bersihkan</button>
+      </div>
+      <p id="add-book-msg" class="msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- READER -->
+  <section id="tab-reader" class="tab-panel">
+    <div id="reader-empty" class="empty">
+      <p>Pilih buku di Perpustakaan untuk mulai membaca.</p>
+      <button class="btn btn-primary" id="btn-open-sample-reader">Buka Buku Contoh</button>
+    </div>
+    <div id="reader-main" class="hidden">
+      <div class="reader-top">
+        <button class="btn btn-ghost" id="btn-back-library">← Perpustakaan</button>
+        <div class="reader-meta">
+          <h2 id="reader-title"></h2>
+          <p id="reader-author" class="muted"></p>
+        </div>
+        <span id="reader-progress-badge" class="badge"></span>
+      </div>
+
+      <div class="reader-controls card">
+        <div class="control-row">
+          <label class="field inline"><span>Bab</span><select id="chapter-select"></select></label>
+          <div class="segmented" role="group" aria-label="Mode baca">
+            <button id="mode-scroll" class="seg active">Gulir</button>
+            <button id="mode-page" class="seg">Halaman</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Teks">
+            <button id="lang-original" class="seg active">Asli</button>
+            <button id="lang-id" class="seg">Terjemahan ID</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <label class="field inline"><span>Tema</span>
+            <select id="theme-select">
+              <option value="kertas">Kertas</option>
+              <option value="terang">Terang</option>
+              <option value="sepia">Sepia</option>
+              <option value="gelap">Gelap</option>
+            </select>
+          </label>
+          <label class="field inline"><span>Font</span><input id="font-size" type="range" min="14" max="24" step="1" value="18"></label>
+          <label class="field inline"><span>Spasi baris</span><input id="line-height" type="range" min="1.4" max="2.2" step="0.1" value="1.8"></label>
+          <label class="field inline"><span>Margin</span><input id="margin-size" type="range" min="12" max="48" step="4" value="24"></label>
+        </div>
+        <div class="control-row">
+          <button class="btn btn-primary" id="btn-translate-chapter">🌐 Terjemahkan Bab Ini (AI)</button>
+          <button class="btn btn-secondary" id="btn-save-word">+ Simpan Kata Sulit</button>
+          <span id="translate-status" class="msg"></span>
+        </div>
+        <p class="muted small">Terjemahan AI memakai API key Google AI Studio kamu (disimpan lokal di HP).
+          Tanpa API key, tombol terjemahan akan menampilkan pesan error yang jelas. Bab 1 buku contoh sudah diterjemahkan.</p>
+      </div>
+
+      <article id="reader-content" class="reader-content"></article>
+      <div id="page-nav" class="page-nav hidden">
+        <button class="btn btn-secondary" id="btn-prev-page">← Sebelumnya</button>
+        <span id="page-indicator"></span>
+        <button class="btn btn-secondary" id="btn-next-page">Berikutnya →</button>
+      </div>
+      <div class="chapter-nav">
+        <button class="btn btn-secondary" id="btn-prev-chapter">← Bab Sebelumnya</button>
+        <button class="btn btn-secondary" id="btn-next-chapter">Bab Berikutnya →</button>
+        <button class="btn btn-ghost" id="btn-mark-finished">Tandai Selesai</button>
+      </div>
+      <div class="card">
+        <h3>Cari Arti Kata (AI)</h3>
+        <div class="row">
+          <input id="lookup-word" placeholder="Ketik kata, contoh: cartographer">
+          <button class="btn btn-primary" id="btn-lookup">Cari Arti</button>
+        </div>
+        <p id="lookup-result" class="msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOCAB -->
+  <section id="tab-vocab" class="tab-panel">
+    <div class="card">
+      <h3>Kosakata</h3>
+      <p class="muted small">Kata sulit beserta terjemahan dan penjelasannya. Tersimpan lokal di HP.</p>
+      <div class="row">
+        <input id="vocab-word" placeholder="Kata (EN)">
+        <input id="vocab-meaning" placeholder="Arti (ID)">
+        <input id="vocab-note" placeholder="Penjelasan / contoh (opsional)">
+        <button class="btn btn-primary" id="btn-add-vocab">Simpan</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary" id="btn-export-vocab">Ekspor JSON</button>
+        <span id="vocab-msg" class="msg"></span>
+      </div>
+    </div>
+    <ul id="vocab-list" class="list"></ul>
+  </section>
+
+  <!-- GLOSSARY -->
+  <section id="tab-glossary" class="tab-panel">
+    <div class="card">
+      <h3>Kamus Istilah Seri (Istilah Seri)</h3>
+      <p class="muted small">Istilah khusus seri / nama tokoh / tempat agar terjemahan AI konsisten.
+        Istilah ini dimasukkan ke prompt terjemahan setiap bab.</p>
+      <div class="row">
+        <input id="gloss-term" placeholder="Istilah asli, contoh: Star Cartographer">
+        <input id="gloss-id" placeholder="Padanan Indonesia, contoh: Kartografer Bintang">
+        <input id="gloss-note" placeholder="Catatan (opsional)">
+        <button class="btn btn-primary" id="btn-add-gloss">Simpan</button>
+      </div>
+    </div>
+    <ul id="glossary-list" class="list"></ul>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <h3>Setelan &amp; API Key</h3>
+      <label class="field"><span>Google AI Studio API Key (Gemini)</span>
+        <input id="api-key" type="password" placeholder="Tempel API key kamu di sini" autocomplete="off">
+      </label>
+      <label class="field"><span>Model AI</span>
+        <select id="model-select">
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+          <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+        </select>
+      </label>
+      <p class="muted small">API key disimpan <strong>hanya lokal</strong> di perangkat (localStorage) dan tidak
+        pernah dikirim ke server lain kecuali ke Google Generative Language API saat kamu meminta terjemahan.
+        Jangan bagikan API key kamu. Cara mendapatkannya: buat akun Google AI Studio, buat API key baru,
+        lalu salin dan tempelkan di sini.</p>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-save-settings">Simpan Setelan</button>
+        <button class="btn btn-ghost" id="btn-clear-key">Hapus API Key</button>
+      </div>
+      <p id="settings-msg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <h3>Statistik Membaca</h3>
+      <p id="stats-text">—</p>
+    </div>
+
+    <div class="card">
+      <h3>Pasang ke Layar Utama (Android)</h3>
+      <ol class="steps">
+        <li>Buka aplikasi ini di Chrome di HP Android.</li>
+        <li>Ketuk menu ⋮ → <strong>Tambahkan ke Layar Utama</strong> / <strong>Add to Home screen</strong>.</li>
+        <li>Untuk APK: build dari repo GitHub dengan GitHub Actions (lihat README) lalu instal file .apk-nya.</li>
+      </ol>
+      <p class="muted small">Versi Windows asli (Electron) memakai installer .exe dan API key yang sama.
+        Prototipe ini adalah versi web yang dibungkus Capacitor — bukan APK langsung dari artifact web.</p>
+    </div>
+
+    <div class="card">
+      <h3>Data &amp; Privasi</h3>
+      <p class="muted small">Semua buku, progres, kosakata, dan kamus tersimpan lokal di perangkat.
+        Tidak ada data yang dikirim ke server Shiori.</p>
+      <div class="row">
+        <button class="btn btn-secondary" id="btn-export-data">Ekspor Semua Data (JSON)</button>
+        <button class="btn btn-ghost" id="btn-reset-data">Hapus Semua Data Lokal</button>
+      </div>
+      <p id="data-msg" class="msg"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <p class="muted small">Shiori Android 1.0.0 • Prototipe web (Capacitor) • EPUB/PDF harus dari sumber legal — Shiori hanya alat baca, bukan penyedia konten novel.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
