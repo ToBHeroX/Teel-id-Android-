@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shiori</string>
+    <string name="title_activity_main">Shiori</string>
+    <string name="custom_url_scheme">id.teel.shiori</string>
+    <string name="package_name">id.teel.shiori</string>
+</resources>
