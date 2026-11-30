@@ -1,4 +1,6 @@
 // Top-level build file — Shiori Android (Capacitor 7)
+apply from: 'variables.gradle'
+
 buildscript {
     repositories {
         google()
