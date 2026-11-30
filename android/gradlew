@@ -1,15 +1,11 @@
 #!/bin/sh
 # gradlew bootstrap untuk Shiori Android.
-# Di proyek Capacitor normal, file ini + gradle/wrapper/gradle-wrapper.jar
-# dihasilkan oleh `npx cap add android`. Versi ini sengaja sederhana:
-# - kalau `gradle` sudah terinstal, pakai itu;
-# - kalau belum, unduh distribusi Gradle 8.11.1 dan jalankan.
+# Selalu pakai Gradle 8.11.1 (yang dibutuhkan AGP 8.6.0),
+# jangan pakai `gradle` sistem kalau ada — versinya bisa lebih lama
+# dan bikin build gagal dengan "Minimum supported Gradle version".
 # Di Android Studio, kamu tidak perlu file ini — buka folder android/ langsung.
 set -e
 GRADLE_VERSION="8.11.1"
-if command -v gradle >/dev/null 2>&1; then
-  exec gradle "$@"
-fi
 DIST_DIR="${HOME}/.gradle/wrapper/dists/gradle-${GRADLE_VERSION}-bin"
 GRADLE_BIN="${DIST_DIR}/gradle-${GRADLE_VERSION}/bin/gradle"
 if [ ! -x "$GRADLE_BIN" ]; then
