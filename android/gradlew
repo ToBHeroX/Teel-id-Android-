@@ -1,0 +1,30 @@
+#!/bin/sh
+# gradlew bootstrap untuk Shiori Android.
+# Di proyek Capacitor normal, file ini + gradle/wrapper/gradle-wrapper.jar
+# dihasilkan oleh `npx cap add android`. Versi ini sengaja sederhana:
+# - kalau `gradle` sudah terinstal, pakai itu;
+# - kalau belum, unduh distribusi Gradle 8.11.1 dan jalankan.
+# Di Android Studio, kamu tidak perlu file ini — buka folder android/ langsung.
+set -e
+GRADLE_VERSION="8.11.1"
+if command -v gradle >/dev/null 2>&1; then
+  exec gradle "$@"
+fi
+DIST_DIR="${HOME}/.gradle/wrapper/dists/gradle-${GRADLE_VERSION}-bin"
+GRADLE_BIN="${DIST_DIR}/gradle-${GRADLE_VERSION}/bin/gradle"
+if [ ! -x "$GRADLE_BIN" ]; then
+  echo "Gradle tidak ditemukan, mengunduh Gradle ${GRADLE_VERSION}..."
+  mkdir -p "$DIST_DIR"
+  TMP_ZIP="$(mktemp).zip"
+  if command -v curl >/dev/null 2>&1; then
+    curl -L -o "$TMP_ZIP" "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -O "$TMP_ZIP" "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
+  else
+    echo "Butuh curl/wget atau instal Gradle / Android Studio." >&2
+    exit 1
+  fi
+  (cd "$DIST_DIR" && unzip -q -o "$TMP_ZIP")
+  rm -f "$TMP_ZIP"
+fi
+exec "$GRADLE_BIN" "$@"
