@@ -4,13 +4,31 @@
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
+    <!-- Circular fallback background in the app accent -->
     <path
         android:fillColor="#7C5A2E"
         android:pathData="M24,24m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" />
+    <!-- Shiori bookmark ribbon with warm gradient -->
+    <path
+        android:pathData="M17,10 h14 v28 L24,30 L17,38 z">
+        <gradient
+            android:type="linear"
+            android:startX="17"
+            android:startY="10"
+            android:endX="31"
+            android:endY="38"
+            android:startColor="#E8B96A"
+            android:endColor="#C98A3D" />
+    </path>
+    <!-- Bookmark hole -->
+    <path
+        android:fillColor="#FFF3DC"
+        android:pathData="M24,14.5m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0" />
+    <!-- Page lines (book motif) -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M31,12 C26,8 19,8 16,12 C13,16 15,20 22,21 C29,23 33,24 33,29 C33,35 29,38 23,38 C18,38 14,36 12,32"
-        android:strokeWidth="3.5"
-        android:strokeColor="#FFFFFF"
+        android:pathData="M20,20 h8 M20,24.5 h8"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FFF3DC"
         android:strokeLineCap="round" />
 </vector>
