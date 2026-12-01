@@ -1,9 +1,13 @@
 {
     "dependencies": {
         "@capacitor/android": "^7.4.0",
-        "@capacitor/core": "^7.4.0"
+        "@capacitor/core": "^7.4.0",
+        "@capacitor/local-notifications": "^7.0.7",
+        "epubjs": "^0.3.93",
+        "jszip": "^3.10.1",
+        "pdfjs-dist": "^3.11.174"
     },
-    "description": "Shiori Android \u2014 Aplikasi baca novel EPUB & PDF dengan terjemahan AI ke Bahasa Indonesia (prototipe web dibungkus Capacitor untuk Android)",
+    "description": "Shiori Android — Aplikasi baca novel EPUB & PDF dengan terjemahan AI ke Bahasa Indonesia (prototipe web dibungkus Capacitor untuk Android)",
     "devDependencies": {
         "@capacitor/cli": "^7.4.0",
         "typescript": "^5.5.0"
