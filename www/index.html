@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-theme="kertas">
+<div id="night-overlay"></div>
 <header class="app-header">
   <div class="brand">
     <div class="brand-mark">栞</div>
@@ -20,14 +21,6 @@
     <button id="btn-add-book-top" class="btn btn-primary">+ Tambah Buku</button>
   </div>
 </header>
-
-<nav class="tabs" role="tablist" aria-label="Navigasi utama">
-  <button class="tab active" data-tab="library" role="tab">📚 Perpustakaan</button>
-  <button class="tab" data-tab="reader" role="tab">📖 Baca</button>
-  <button class="tab" data-tab="vocab" role="tab">📝 Kosakata</button>
-  <button class="tab" data-tab="glossary" role="tab">📖 Kamus Istilah</button>
-  <button class="tab" data-tab="settings" role="tab">⚙️ Setelan</button>
-</nav>
 
 <main>
   <!-- LIBRARY -->
@@ -44,15 +37,14 @@
     <h2 class="section-title">Semua Buku <span id="book-count" class="muted"></span></h2>
     <div id="book-grid" class="book-grid"></div>
     <div id="empty-library" class="empty hidden">
-      <p>Belum ada buku. Tambahkan buku contoh atau tempel teks / impor file .txt.</p>
+      <p>Belum ada buku. Tambahkan buku contoh atau tempel teks / impor file .txt, EPUB, PDF, atau FB2.</p>
       <button class="btn btn-primary" id="btn-load-sample">Muat Buku Contoh</button>
     </div>
 
     <div class="card add-book-card">
       <h3>Tambah Buku</h3>
-      <p class="muted small">Tempel teks novel, atau impor file .txt. Teks otomatis dipecah per bab
-        (baris diawali “Bab” / “Chapter”, atau per ±1.500 karakter). EPUB/PDF: di prototipe
-        web ini, salin isi teksnya ke sini. Pastikan berkas EPUB/PDF berasal dari sumber legal.</p>
+      <p class="muted small">Tempel teks novel, atau impor file .txt, EPUB, PDF, atau FB2. Teks otomatis dipecah per bab
+        (baris diawali “Bab” / “Chapter”, atau per ±1.500 karakter). Pastikan berkas EPUB/PDF/FB2 berasal dari sumber legal.</p>
       <label class="field"><span>Judul</span><input id="new-title" placeholder="Contoh: The Star Cartographer"></label>
       <label class="field"><span>Penulis</span><input id="new-author" placeholder="Penulis (opsional)"></label>
       <label class="field"><span>Teks novel</span><textarea id="new-text" rows="6" placeholder="Tempel isi bab di sini…"></textarea></label>
@@ -60,6 +52,15 @@
         <button class="btn btn-primary" id="btn-add-book">Simpan Buku</button>
         <label class="btn btn-secondary file-label">Impor .txt
           <input id="file-txt" type="file" accept=".txt,text/plain" hidden>
+        </label>
+        <label class="btn btn-secondary file-label">Impor EPUB
+          <input id="file-epub" type="file" accept=".epub" hidden>
+        </label>
+        <label class="btn btn-secondary file-label">Impor PDF
+          <input id="file-pdf" type="file" accept=".pdf,application/pdf" hidden>
+        </label>
+        <label class="btn btn-secondary file-label">Impor FB2
+          <input id="file-fb2" type="file" accept=".fb2" hidden>
         </label>
         <button class="btn btn-ghost" id="btn-clear-form">Bersihkan</button>
       </div>
@@ -113,8 +114,28 @@
           <button class="btn btn-secondary" id="btn-save-word">+ Simpan Kata Sulit</button>
           <span id="translate-status" class="msg"></span>
         </div>
+        <div class="control-row">
+          <button class="btn btn-secondary" id="btn-toc">☰ Daftar Isi</button>
+          <button class="btn btn-secondary" id="btn-bookmark">🔖 Bookmark</button>
+          <button class="btn btn-primary" id="btn-translate-all">🌐 Terjemahkan Semua Bab (AI)</button>
+          <button class="btn btn-ghost hidden" id="btn-translate-cancel">Batalkan</button>
+        </div>
+        <div id="translate-all-status" class="msg"></div>
+        <div class="progress hidden" id="translate-all-progress-wrap"><div id="translate-all-progress"></div></div>
+        <div class="control-row">
+          <label class="field inline"><span>Mode Malam</span><select id="night-select"><option value="off">Mati</option><option value="auto">Otomatis (ikut sistem HP)</option><option value="on">Malam</option><option value="amoled">Hitam Pekat (AMOLED)</option></select></label>
+          <label class="field inline"><span>Kecerahan</span><input id="night-brightness" type="range" min="50" max="100" step="5" value="100"></label>
+          <label class="field inline"><span>Filter cahaya biru</span><select id="night-warm"><option value="off">Mati</option><option value="on">Hangat</option></select></label>
+        </div>
         <p class="muted small">Terjemahan AI memakai API key Google AI Studio kamu (disimpan lokal di HP).
           Tanpa API key, tombol terjemahan akan menampilkan pesan error yang jelas. Bab 1 buku contoh sudah diterjemahkan.</p>
+      </div>
+
+      <div id="toc-panel" class="card hidden">
+        <div class="row"><h3>Daftar Isi &amp; Bookmark</h3><button class="btn btn-ghost" id="btn-toc-close">✕ Tutup</button></div>
+        <ul id="toc-list" class="list"></ul>
+        <h4>Bookmark</h4>
+        <ul id="bookmark-list" class="list"></ul>
       </div>
 
       <article id="reader-content" class="reader-content"></article>
@@ -122,6 +143,11 @@
         <button class="btn btn-secondary" id="btn-prev-page">← Sebelumnya</button>
         <span id="page-indicator"></span>
         <button class="btn btn-secondary" id="btn-next-page">Berikutnya →</button>
+      </div>
+      <div class="card">
+        <h3>Cari di Dalam Buku</h3>
+        <div class="row"><input id="search-in-book" placeholder="Ketik kata yang dicari…"><button class="btn btn-primary" id="btn-search-in-book">Cari</button></div>
+        <ul id="search-results" class="list"></ul>
       </div>
       <div class="chapter-nav">
         <button class="btn btn-secondary" id="btn-prev-chapter">← Bab Sebelumnya</button>
@@ -184,6 +210,7 @@
       <label class="field"><span>Model AI</span>
         <select id="model-select">
           <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite (hemat)</option>
           <option value="gemini-1.5-flash">gemini-1.5-flash</option>
           <option value="gemini-1.5-pro">gemini-1.5-pro</option>
         </select>
@@ -202,6 +229,30 @@
     <div class="card">
       <h3>Statistik Membaca</h3>
       <p id="stats-text">—</p>
+      <div id="stats-detail"></div>
+    </div>
+
+    <div class="card">
+      <h3>Pengingat Baca</h3>
+      <p class="muted small">Aktifkan pengingat harian agar tidak lupa membaca. Notifikasi membutuhkan izin
+        notifikasi dari sistem HP — izinkan saat diminta, kalau tidak pengingat tidak akan muncul.</p>
+      <label class="check"><input type="checkbox" id="reminder-enabled"> Aktifkan pengingat harian</label>
+      <label class="field"><span>Jam pengingat</span><input type="time" id="reminder-time" value="20:00"></label>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-save-reminder">Simpan Pengingat</button>
+        <button class="btn btn-secondary" id="btn-test-reminder">Kirim Tes</button>
+      </div>
+      <p id="reminder-msg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <h3>Target Baca Harian</h3>
+      <p class="muted small">Tentukan target waktu membaca setiap hari. Progres target tampil di statistik membaca.</p>
+      <label class="field"><span>Target (menit/hari)</span><input type="number" id="daily-goal" min="5" max="180" step="5" value="20"></label>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-save-goal">Simpan Target</button>
+      </div>
+      <p id="goal-msg" class="msg"></p>
     </div>
 
     <div class="card">
@@ -232,6 +283,28 @@
   <p class="muted small">Shiori Android 1.0.0 • Prototipe web (Capacitor) • EPUB/PDF harus dari sumber legal — Shiori hanya alat baca, bukan penyedia konten novel.</p>
 </footer>
 
+<nav class="tabs" role="tablist" aria-label="Navigasi utama">
+  <button class="tab active" data-tab="library" role="tab"><span class="tab-icon">📚</span><span class="tab-label">Perpustakaan</span></button>
+  <button class="tab" data-tab="reader" role="tab"><span class="tab-icon">📖</span><span class="tab-label">Baca</span></button>
+  <button class="tab" data-tab="vocab" role="tab"><span class="tab-icon">📝</span><span class="tab-label">Kosakata</span></button>
+  <button class="tab" data-tab="glossary" role="tab"><span class="tab-icon">📖</span><span class="tab-label">Kamus Istilah</span></button>
+  <button class="tab" data-tab="settings" role="tab"><span class="tab-icon">⚙️</span><span class="tab-label">Setelan</span></button>
+</nav>
+
+<div id="sel-popup" class="sel-popup hidden">
+  <p id="sel-text" class="small"></p>
+  <div class="row">
+    <button class="btn btn-primary" id="btn-sel-translate">🌐 Terjemahkan</button>
+    <button class="btn btn-secondary" id="btn-sel-save-word">+ Simpan Kata</button>
+  </div>
+  <p id="sel-result" class="msg"></p>
+</div>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/epub.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="book-import.js"></script>
+<script src="notify.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
